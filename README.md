@@ -15,9 +15,9 @@ Capstone project of the **MIT Professional Education Applied AI and Data Science
 | Metric (test set, n = 2,600) | Original run | Re-trained run (deployed in the demo) |
 |---|---|---|
 | Accuracy | **98.5%** (2,562 / 2,600) | **98.0%** (2,549 / 2,600) |
-| Recall — parasitized | **98.3%** (22 missed of 1,300) | **97.3%** (35 missed of 1,300) |
-| Precision — parasitized | **98.8%** (1,278 / 1,294) | **98.8%** (1,265 / 1,281) |
-| False alarms on healthy cells | **16** of 1,300 (1.2%) | **16** of 1,300 (1.2%) |
+| Recall — parasitized | **98.3%** (22 missed of 1,300) | **98.8%** (16 missed of 1,300) |
+| Precision — parasitized | **98.8%** (1,278 / 1,294) | **97.3%** (1,284 / 1,319) |
+| False alarms on healthy cells | **16** of 1,300 (1.2%) | **35** of 1,300 (2.7%) |
 
 Both runs use the same architecture, data and code; the difference comes from random weight initialization and data shuffling. The notebook outputs show the original run.
 
@@ -60,15 +60,18 @@ Malaria is caused by *Plasmodium* parasites that infect and destroy red blood ce
 ## Results
 
 <p>
-  <img src="reports/figures/cm_model2.png" alt="Confusion matrix, Model 2" width="45%">
+  <img src="reports/figures/cm_model2.png" alt="Confusion matrix, Model 2, original run" width="45%">
+  <img src="reports/figures/cm_model2_retrained.png" alt="Confusion matrix, Model 2, re-trained run" width="45%">
 </p>
+
+*Left: original run. Right: re-trained run deployed in the demo.*
 
 **Base model vs. final model — training curves**
 
 ![Base CNN curves](reports/figures/curves_base.png)
 ![Model 2 curves](reports/figures/curves_model2.png)
 
-**Clinical reading of the errors.** A false negative (an infected cell called healthy) is the costliest error, because it can leave a patient untreated. The final model misses 22–35 of 1,300 infected cells depending on the run, and raises 16 false alarms on 1,300 healthy cells. Recall on infected cells is the metric to improve first, for example by lowering the decision threshold.
+**Clinical reading of the errors.** A false negative (an infected cell called healthy) is the costliest error, because it can leave a patient untreated. Across the two runs the model misses 16–22 of 1,300 infected cells and raises 16–35 false alarms on 1,300 healthy cells. The deployed model makes the clinically safer trade-off: fewer missed infections (16) at the cost of more false alarms (35), which a technician can rule out with a second look.
 
 ## Limitations
 
@@ -133,7 +136,7 @@ python app/app.py
 <details>
 <summary><b>Resumen en español</b></summary>
 
-Red neuronal convolucional que clasifica células rojas segmentadas de frotis sanguíneos como **parasitadas** o **no infectadas**. El modelo final alcanza entre **98.0% y 98.5% de exactitud** en 2,600 imágenes de prueba en dos entrenamientos independientes. El modelo publicado en la [demo](https://huggingface.co/spaces/emmysouza11-DC/malaria-cell-detection) detecta 1,265 de 1,300 células infectadas (35 no detectadas) y genera 16 falsas alarmas en 1,300 células sanas.
+Red neuronal convolucional que clasifica células rojas segmentadas de frotis sanguíneos como **parasitadas** o **no infectadas**. El modelo final alcanza entre **98.0% y 98.5% de exactitud** en 2,600 imágenes de prueba en dos entrenamientos independientes. El modelo publicado en la [demo](https://huggingface.co/spaces/emmysouza11-DC/malaria-cell-detection) detecta 1,284 de 1,300 células infectadas (16 no detectadas) y genera 35 falsas alarmas en 1,300 células sanas.
 
 - El análisis exploratorio mostró que el color es la señal principal; por eso las imágenes se convierten de RGB a HSV.
 - Se compararon 4 modelos. El modelo 2 (BatchNorm, LeakyReLU y dropout progresivo) eliminó el sobreajuste del modelo base. El aumento de datos no mejoró el resultado, y VGG16 con transfer learning quedó en 81.7% porque sus pesos se entrenaron con imágenes RGB.

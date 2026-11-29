@@ -27,10 +27,10 @@ Deployed model (re-trained run, used in the Hugging Face demo):
 
 | Metric | Uninfected | Parasitized |
 |---|---|---|
-| Precision | 97.3% (1,284 / 1,319) | 98.8% (1,265 / 1,281) |
-| Recall | 98.8% (1,284 / 1,300) | 97.3% (1,265 / 1,300) |
+| Precision | 98.8% (1,265 / 1,281) | 97.3% (1,284 / 1,319) |
+| Recall | 97.3% (1,265 / 1,300) | 98.8% (1,284 / 1,300) |
 
-Overall accuracy: 98.0%. Confusion matrix: 1,284 true negatives, 16 false positives, 35 false negatives, 1,265 true positives.
+Overall accuracy: 98.0%. Confusion matrix: 1,265 true negatives, 35 false positives, 16 false negatives, 1,284 true positives.
 
 The original training run (shown in the notebook outputs) reached 98.5% accuracy with 22 false negatives and 16 false positives. The gap between runs comes from random initialization and shuffling.
 
