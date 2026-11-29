@@ -1,0 +1,21 @@
+# Dataset (download from the original source, never commit)
+cell_images/
+cell_images.zip
+data/
+
+# Trained model weights (large; publish on Hugging Face instead)
+models/*.keras
+models/*.h5
+!models/.gitkeep
+
+# Python / Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+
+# OS
+.DS_Store
+Thumbs.db

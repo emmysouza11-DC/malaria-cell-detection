@@ -1,0 +1,43 @@
+# Model Card — Malaria Cell Detection CNN (Model 2)
+
+## Model details
+
+- **Type:** convolutional neural network for binary image classification (TensorFlow / Keras).
+- **Architecture:** 3 convolutional blocks (32, 64, 128 filters, 3 × 3, same padding), each with LeakyReLU (α = 0.1), BatchNormalization, 2 × 2 max pooling and dropout (0.2, 0.3, 0.4); dense layer of 128 units with LeakyReLU, BatchNormalization and dropout 0.5; 2-unit softmax output. About 1.14 M parameters.
+- **Training:** Adam optimizer, categorical cross-entropy, batch size 32, up to 30 epochs with early stopping on validation loss (patience 5, best weights restored); 20% of the training set held out for validation.
+- **Author:** Emmanuel Ramírez Souza, MIT Professional Education Applied AI and Data Science Program capstone (2026).
+
+## Intended use
+
+- Educational and portfolio demonstration of computer vision on medical images.
+- Research prototype for a first-pass screen of pre-segmented single-cell images.
+
+**Out of scope:** clinical diagnosis or treatment decisions; whole-slide or patient-level diagnosis; images from other stains, species or acquisition setups without re-validation.
+
+## Data
+
+- NIH / NLM Malaria dataset: segmented red blood cells from Giemsa-stained thin blood smears (Rajaraman et al., 2018).
+- 24,958 training and 2,600 test images, both nearly balanced between classes.
+- **Input preprocessing:** resize to 64 × 64, scale to [0, 1], RGB → HSV (hue scaled to [0, 1]), 5 × 5 Gaussian blur. Implemented in `src/preprocess.py`.
+- Labels: 0 = uninfected, 1 = parasitized.
+
+## Performance (test set, n = 2,600)
+
+| Metric | Uninfected | Parasitized |
+|---|---|---|
+| Precision | 98.3% (1,284 / 1,306) | 98.8% (1,278 / 1,294) |
+| Recall | 98.8% (1,284 / 1,300) | 98.3% (1,278 / 1,300) |
+
+Overall accuracy: 98.5%. Confusion matrix: 1,284 true negatives, 16 false positives, 22 false negatives, 1,278 true positives.
+
+## Limitations and risks
+
+- The test set was also used to compare and select among four models, so performance may be slightly optimistic.
+- All data comes from a single dataset; behavior under different labs, staining quality or microscopes is unknown.
+- The dataset has multiple cells per patient; without a patient-level split, train/test leakage cannot be ruled out.
+- False negatives (missed infected cells) carry the highest clinical cost; any real use would need a decision threshold chosen with clinicians and validated prospectively.
+- The model has not been clinically validated and must not be used for diagnosis.
+
+## Ethical considerations
+
+Automated screening could expand access in low-resource settings, but errors can harm patients. Any deployment should keep a qualified professional in the loop and report performance by data source.

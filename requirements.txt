@@ -1,0 +1,9 @@
+numpy
+pandas
+matplotlib
+seaborn
+scikit-learn
+opencv-python-headless>=4.8
+pillow
+tensorflow>=2.15
+jupyter
