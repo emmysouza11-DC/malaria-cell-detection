@@ -4,17 +4,22 @@
 ![TensorFlow](https://img.shields.io/badge/TensorFlow-Keras-orange?logo=tensorflow)
 ![Task](https://img.shields.io/badge/Task-Binary%20image%20classification-informational)
 ![Status](https://img.shields.io/badge/Status-Completed-brightgreen)
+[![Live demo](https://img.shields.io/badge/%F0%9F%A4%97%20Live%20demo-Hugging%20Face%20Spaces-yellow)](https://huggingface.co/spaces/emmysouza11-DC/malaria-cell-detection)
 
-A compact convolutional neural network that classifies segmented red blood cells from thin blood smears as **parasitized** or **uninfected**, reaching **98.5% accuracy on 2,600 held-out test images** with balanced errors across both classes.
+A compact convolutional neural network that classifies segmented red blood cells from thin blood smears as **parasitized** or **uninfected**, reaching **98.0–98.5% accuracy on 2,600 held-out test images** across two independent training runs.
+
+**Try it:** [live demo on Hugging Face Spaces](https://huggingface.co/spaces/emmysouza11-DC/malaria-cell-detection). Upload a cell image or use one of the examples.
 
 Capstone project of the **MIT Professional Education Applied AI and Data Science Program** (May–Sep 2026).
 
-| Metric (test set, n = 2,600) | Final model (Model 2) |
-|---|---|
-| Accuracy | **98.5%** (2,562 / 2,600) |
-| Recall — parasitized | **98.3%** (1,278 / 1,300; 22 missed) |
-| Precision — parasitized | **98.8%** (1,278 / 1,294) |
-| False alarms on healthy cells | **16** of 1,300 (1.2%) |
+| Metric (test set, n = 2,600) | Original run | Re-trained run (deployed in the demo) |
+|---|---|---|
+| Accuracy | **98.5%** (2,562 / 2,600) | **98.0%** (2,549 / 2,600) |
+| Recall — parasitized | **98.3%** (22 missed of 1,300) | **97.3%** (35 missed of 1,300) |
+| Precision — parasitized | **98.8%** (1,278 / 1,294) | **98.8%** (1,265 / 1,281) |
+| False alarms on healthy cells | **16** of 1,300 (1.2%) | **16** of 1,300 (1.2%) |
+
+Both runs use the same architecture, data and code; the difference comes from random weight initialization and data shuffling. The notebook outputs show the original run.
 
 ---
 
@@ -48,7 +53,7 @@ Malaria is caused by *Plasmodium* parasites that infect and destroy red blood ce
 | Model | Architecture | Test accuracy | Takeaway |
 |---|---|---|---|
 | Base CNN | 3 conv blocks (32-64-128), ReLU, 1 dropout layer | 98.0% | Overfits: validation loss rose from 0.061 (epoch 5) to 0.154 (epoch 20) while training loss kept falling |
-| **Model 2 (final)** | 3 conv blocks + BatchNorm, LeakyReLU, graduated dropout 0.2→0.5, early stopping | **98.5%** | Train and validation curves track closely: the gain is generalization, not just accuracy |
+| **Model 2 (final)** | 3 conv blocks + BatchNorm, LeakyReLU, graduated dropout 0.2→0.5, early stopping | **98.5%** (98.0% on re-training) | Train and validation curves track closely: the gain is generalization, not just accuracy |
 | Model 3 | Model 2 + data augmentation (rotation, flips, zoom, shifts) | 98.4% | No improvement: the model was already saturated |
 | VGG16 (transfer learning) | Frozen ImageNet backbone + dense head | 81.7% | ImageNet weights were learned on RGB, but the pipeline feeds HSV; 64 × 64 inputs also leave only a 2 × 2 feature map |
 
@@ -63,10 +68,11 @@ Malaria is caused by *Plasmodium* parasites that infect and destroy red blood ce
 ![Base CNN curves](reports/figures/curves_base.png)
 ![Model 2 curves](reports/figures/curves_model2.png)
 
-**Clinical reading of the errors.** A false negative (an infected cell called healthy) is the costliest error, because it can leave a patient untreated. The final model misses 22 of 1,300 infected cells and raises 16 false alarms on 1,300 healthy cells: it does not sacrifice one class for the other.
+**Clinical reading of the errors.** A false negative (an infected cell called healthy) is the costliest error, because it can leave a patient untreated. The final model misses 22–35 of 1,300 infected cells depending on the run, and raises 16 false alarms on 1,300 healthy cells. Recall on infected cells is the metric to improve first, for example by lowering the decision threshold.
 
 ## Limitations
 
+- **Differences between models are within run-to-run variance.** The base CNN, Model 2 and Model 3 differ by about 0.5 pp, the same size as the gap between two training runs of Model 2. Model 2's real advantage is stable training without overfitting, not a higher score.
 - **Model selection used the test set.** All four models were compared on the same 2,600 test images, so the reported accuracy may be slightly optimistic. A separate hold-out set would give an unbiased estimate.
 - **Single data source.** All images come from one dataset and one acquisition setup. Performance on smears from other labs, stains or microscopes is unknown.
 - **Possible patient overlap.** The dataset contains many cells per patient; if the same patient appears in both train and test, results can be inflated. A patient-level split would be stricter.
@@ -78,7 +84,7 @@ Malaria is caused by *Plasmodium* parasites that infect and destroy red blood ce
 - Transfer learning **with RGB inputs** and fine-tuning of deeper layers (e.g., EfficientNet, ResNet).
 - Patient-level train/validation/test split and external validation on images from another source.
 - Explainability (Grad-CAM) to confirm the model focuses on the parasite.
-- Public demo on Hugging Face Spaces (`app/`).
+- Average results over several seeds and report a confidence interval.
 
 ## Repository structure
 
@@ -127,7 +133,7 @@ python app/app.py
 <details>
 <summary><b>Resumen en español</b></summary>
 
-Red neuronal convolucional que clasifica células rojas segmentadas de frotis sanguíneos como **parasitadas** o **no infectadas**. El modelo final alcanza **98.5% de exactitud** en 2,600 imágenes de prueba: detecta 1,278 de 1,300 células infectadas (22 no detectadas) y genera 16 falsas alarmas en 1,300 células sanas.
+Red neuronal convolucional que clasifica células rojas segmentadas de frotis sanguíneos como **parasitadas** o **no infectadas**. El modelo final alcanza entre **98.0% y 98.5% de exactitud** en 2,600 imágenes de prueba en dos entrenamientos independientes. El modelo publicado en la [demo](https://huggingface.co/spaces/emmysouza11-DC/malaria-cell-detection) detecta 1,265 de 1,300 células infectadas (35 no detectadas) y genera 16 falsas alarmas en 1,300 células sanas.
 
 - El análisis exploratorio mostró que el color es la señal principal; por eso las imágenes se convierten de RGB a HSV.
 - Se compararon 4 modelos. El modelo 2 (BatchNorm, LeakyReLU y dropout progresivo) eliminó el sobreajuste del modelo base. El aumento de datos no mejoró el resultado, y VGG16 con transfer learning quedó en 81.7% porque sus pesos se entrenaron con imágenes RGB.

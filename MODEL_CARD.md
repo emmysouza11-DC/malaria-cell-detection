@@ -23,15 +23,20 @@
 
 ## Performance (test set, n = 2,600)
 
+Deployed model (re-trained run, used in the Hugging Face demo):
+
 | Metric | Uninfected | Parasitized |
 |---|---|---|
-| Precision | 98.3% (1,284 / 1,306) | 98.8% (1,278 / 1,294) |
-| Recall | 98.8% (1,284 / 1,300) | 98.3% (1,278 / 1,300) |
+| Precision | 97.3% (1,284 / 1,319) | 98.8% (1,265 / 1,281) |
+| Recall | 98.8% (1,284 / 1,300) | 97.3% (1,265 / 1,300) |
 
-Overall accuracy: 98.5%. Confusion matrix: 1,284 true negatives, 16 false positives, 22 false negatives, 1,278 true positives.
+Overall accuracy: 98.0%. Confusion matrix: 1,284 true negatives, 16 false positives, 35 false negatives, 1,265 true positives.
+
+The original training run (shown in the notebook outputs) reached 98.5% accuracy with 22 false negatives and 16 false positives. The gap between runs comes from random initialization and shuffling.
 
 ## Limitations and risks
 
+- Results vary by about 0.5 pp between training runs; a multi-seed average would give a more reliable estimate.
 - The test set was also used to compare and select among four models, so performance may be slightly optimistic.
 - All data comes from a single dataset; behavior under different labs, staining quality or microscopes is unknown.
 - The dataset has multiple cells per patient; without a patient-level split, train/test leakage cannot be ruled out.

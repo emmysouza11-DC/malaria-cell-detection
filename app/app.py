@@ -39,7 +39,7 @@ demo = gr.Interface(
     examples=examples,
     title="Malaria Cell Detection",
     description=(
-        "CNN trained on the NIH/NLM malaria dataset (98.5% test accuracy). "
+        "CNN trained on the NIH/NLM malaria dataset (98.0% test accuracy). "
         "Educational portfolio project: not a medical device and not for clinical use."
     ),
 )
