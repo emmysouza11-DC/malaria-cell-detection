@@ -30,10 +30,13 @@ def predict(image):
     return {name: float(p) for name, p in zip(CLASS_NAMES, probs)}
 
 
+examples = sorted(str(p) for p in (ROOT / "app" / "examples").glob("*.png"))
+
 demo = gr.Interface(
     fn=predict,
     inputs=gr.Image(type="pil", label="Segmented red blood cell (thin blood smear)"),
     outputs=gr.Label(num_top_classes=2, label="Prediction"),
+    examples=examples,
     title="Malaria Cell Detection",
     description=(
         "CNN trained on the NIH/NLM malaria dataset (98.5% test accuracy). "
