@@ -8,7 +8,9 @@
 
 A compact convolutional neural network that classifies segmented red blood cells from thin blood smears as **parasitized** or **uninfected**, reaching **98.0–98.5% accuracy on 2,600 held-out test images** across two independent training runs.
 
-**Try it:** [live demo on Hugging Face Spaces](https://huggingface.co/spaces/emmysouza11-DC/malaria-cell-detection). Upload a cell image or use one of the examples.
+**Try it:** [live demo on Hugging Face Spaces](https://huggingface.co/spaces/emmysouza11-DC/malaria-cell-detection). Use one of the examples, or upload **one red blood cell cropped onto a black background**.
+
+> ⚠️ **Scope:** the model classifies *pre-segmented single cells* in the NIH format. It does not work on full microscope photos, cells on white backgrounds or illustrations; the demo rejects those images with an input check. See [Out-of-distribution test](#out-of-distribution-test).
 
 Capstone project of the **MIT Professional Education Applied AI and Data Science Program** (May–Sep 2026).
 
@@ -75,6 +77,25 @@ Malaria is caused by *Plasmodium* parasites that infect and destroy red blood ce
 
 ## Limitations
 
+### Out-of-distribution test
+
+After deployment, images found on the web all came back *Parasitized*. A controlled test with the deployed model showed why:
+
+| Input | Result |
+|---|---|
+| 7 web images as found (full microscope fields, a thick smear, illustrations / 3D renders) | **7 of 7** labeled *Parasitized*, 93–100% confidence |
+| 50 single cells auto-cropped from one of those microscope photos and placed on a black background (NIH format) | **0 of 50** labeled *Parasitized* (median probability 0.7%) |
+| The cell with a visible stained dot from that same photo, cropped the same way | **99.9%** *Parasitized* |
+| A healthy cell with its black background replaced by white | 0.7% → **61%** *Parasitized* |
+| The same healthy cell with saturation tripled | 0.7% → **56%** *Parasitized* |
+| Hue shifted ±10° | No meaningful change |
+
+**Reading:** the model does transfer to single cells from another microscope and stain, as long as they arrive in the training format: one segmented cell on a black background. Whole images, light backgrounds and very saturated colors fall outside the training data, and because the model has only two classes and no "not a cell" option, anything unfamiliar tends to land in *Parasitized*. The 51 cells come from a single image and their true labels were not verified, so this is a diagnostic, not a formal external validation.
+
+**What the demo does about it:** an input check (`input_check` in `app/app.py`) rejects images whose corners are not black, where no single cell fills the frame, or whose colors are far more saturated than a Giemsa-stained smear. All example cells pass it.
+
+### Other limitations
+
 - **Differences between models are within run-to-run variance.** The base CNN, Model 2 and Model 3 differ by about 0.5 pp, the same size as the gap between two training runs of Model 2. Model 2's real advantage is stable training without overfitting, not a higher score.
 - **Model selection used the test set.** All four models were compared on the same 2,600 test images, so the reported accuracy may be slightly optimistic. A separate hold-out set would give an unbiased estimate.
 - **Single data source.** All images come from one dataset and one acquisition setup. Performance on smears from other labs, stains or microscopes is unknown.
@@ -84,6 +105,8 @@ Malaria is caused by *Plasmodium* parasites that infect and destroy red blood ce
 
 ## Next steps
 
+- **v2: full-smear pipeline.** Detect and segment each cell in a microscope photo, classify every cell, and return the annotated image with a parasitemia count, so the demo works with real photos.
+- Retrain with color and background augmentation, plus an "unknown / not a cell" option, and validate on an external dataset.
 - Transfer learning **with RGB inputs** and fine-tuning of deeper layers (e.g., EfficientNet, ResNet).
 - Patient-level train/validation/test split and external validation on images from another source.
 - Explainability (Grad-CAM) to confirm the model focuses on the parasite.
@@ -140,7 +163,8 @@ Red neuronal convolucional que clasifica células rojas segmentadas de frotis sa
 
 - El análisis exploratorio mostró que el color es la señal principal; por eso las imágenes se convierten de RGB a HSV.
 - Se compararon 4 modelos. El modelo 2 (BatchNorm, LeakyReLU y dropout progresivo) eliminó el sobreajuste del modelo base. El aumento de datos no mejoró el resultado, y VGG16 con transfer learning quedó en 81.7% porque sus pesos se entrenaron con imágenes RGB.
-- Limitaciones: la selección de modelo usó el mismo conjunto de prueba, todos los datos vienen de una sola fuente y no es una herramienta clínica.
+- **Alcance:** el modelo clasifica células individuales ya recortadas sobre fondo negro, como las del dataset del NIH. Con fotos completas de microscopio, fondos blancos o ilustraciones falla: en una prueba, 7 de 7 imágenes de internet salieron *Parasitized*, mientras que 0 de 50 células recortadas de una de ellas sobre fondo negro lo hicieron. Por eso la demo incluye un filtro que rechaza esas imágenes.
+- Otras limitaciones: la selección de modelo usó el mismo conjunto de prueba, todos los datos vienen de una sola fuente y no es una herramienta clínica.
 
 Proyecto final del Applied AI and Data Science Program de MIT Professional Education (mayo–septiembre 2026).
 </details>

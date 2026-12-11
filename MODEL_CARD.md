@@ -12,7 +12,9 @@
 - Educational and portfolio demonstration of computer vision on medical images.
 - Research prototype for a first-pass screen of pre-segmented single-cell images.
 
-**Out of scope:** clinical diagnosis or treatment decisions; whole-slide or patient-level diagnosis; images from other stains, species or acquisition setups without re-validation.
+**Out of scope:** clinical diagnosis or treatment decisions; whole-slide or patient-level diagnosis; full microscope fields, cells on light backgrounds, illustrations or renders; images from other stains, species or acquisition setups without re-validation.
+
+**Required input:** one segmented red blood cell on a black background (NIH format). The demo enforces this with an input check.
 
 ## Data
 
@@ -40,6 +42,7 @@ The original training run (shown in the notebook outputs) reached 98.5% accuracy
 - The test set was also used to compare and select among four models, so performance may be slightly optimistic.
 - All data comes from a single dataset; behavior under different labs, staining quality or microscopes is unknown.
 - The dataset has multiple cells per patient; without a patient-level split, train/test leakage cannot be ruled out.
+- Out-of-distribution inputs: 7 of 7 web images (microscope fields, a thick smear, illustrations) were labeled parasitized with 93–100% confidence, while 0 of 50 cells cropped from one of those photos onto a black background were. A white background or tripled saturation pushed a healthy cell from 0.7% to 56–61%. The model has no "not a cell" class.
 - False negatives (missed infected cells) carry the highest clinical cost; any real use would need a decision threshold chosen with clinicians and validated prospectively.
 - The model has not been clinically validated and must not be used for diagnosis.
 
