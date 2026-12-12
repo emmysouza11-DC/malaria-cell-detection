@@ -107,6 +107,7 @@ DESCRIPTION = f"""
 Classifies **one segmented red blood cell** as *Parasitized* or *Uninfected*. CNN trained on the NIH/NLM malaria dataset: 98.0% accuracy on 2,600 test images. [Code and methodology on GitHub]({GITHUB}).
 
 **✅ Use:** a single red blood cell, already cropped, on a **black background**, like the examples below.
+
 **❌ Not supported:** full microscope photos with many cells, thick smears, cells on white or light backgrounds, illustrations or 3D renders. An input check rejects these images before they reach the model.
 """
 
